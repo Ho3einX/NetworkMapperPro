@@ -1,0 +1,62 @@
+name: network_mapper_pro
+description: "Network Mapper Pro (نقشه‌بردار شبکه حرفه‌ای) — local network discovery, monitoring, TCP port assessment, topology and an authorized web security testing workbench. Offline, private, Persian RTL UI."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.11.1
+  flutter_riverpod: ^3.5.0
+  sqflite: ^2.4.6
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
+  share_plus: ^13.3.1
+  shamsi_date: ^1.1.1
+  intl: ^0.20.2
+  permission_handler: ^13.0.2
+  network_info_plus: ^8.2.2
+  connectivity_plus: ^7.3.2
+  webview_flutter: ^4.14.1
+  dio: ^5.11.1
+  fl_chart: ^1.3.2
+  flutter_svg: ^2.5.1
+  flutter_local_notifications: ^23.0.4
+  pdf: ^3.13.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.7
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Vazirmatn-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Vazirmatn-Bold.ttf
+          weight: 700
+
+# Host-side unit tests (sqflite_common_ffi) use the OS SQLite on Linux instead of
+# downloading a prebuilt binary. Install it with: sudo apt-get install libsqlite3-dev
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        linux: system
+        default: sqlite3

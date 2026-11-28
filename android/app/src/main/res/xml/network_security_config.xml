@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network Mapper Pro network security policy.
+
+  * Only the SYSTEM certificate store is trusted. User-installed CAs are NOT trusted,
+    the app never installs a CA and never disables TLS validation (no interception proxy,
+    no pinning bypass).
+  * Cleartext HTTP is permitted because authorized targets are chosen by the user at
+    runtime (for example a router admin page or a lab web server on 192.168.x.x, which
+    usually has no TLS). The app itself enforces the authorized scope before the Web
+    Tester replays anything, and flags plain-HTTP traffic in its passive analysis.
+    Raw TCP probes used by discovery/port checks are not HTTP and are unaffected.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
