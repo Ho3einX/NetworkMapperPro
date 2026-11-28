@@ -312,7 +312,14 @@ class ExportService {
     return pw.ThemeData.withFont(base: regular, bold: bold);
   }
 
-  static pw.Widget _ltr(String s, {double size = 9}) => pw.Text(
+  /// The PDF engine has no ZWNJ support and Vazirmatn lacks arrow glyphs: normalise text.
+  static String _p(Object? v) =>
+      '${v ?? ''}'.replaceAll('\u200c', ' ').replaceAll('→', '->').replaceAll('←', '<-').replaceAll('…', '...');
+
+  static pw.Widget _txt(String s, {pw.TextStyle? style, pw.TextDirection? textDirection}) =>
+      pw.Text(_p(s), style: style, textDirection: textDirection);
+
+  static pw.Widget _ltr(String s, {double size = 9}) => _txt(
     s,
     textDirection: pw.TextDirection.ltr,
     style: pw.TextStyle(fontSize: size),
@@ -320,7 +327,7 @@ class ExportService {
 
   static pw.Widget _h(String s) => pw.Padding(
     padding: const pw.EdgeInsets.only(top: 12, bottom: 6),
-    child: pw.Text(
+    child: _txt(
       s,
       style: const pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold, color: PdfColors.blue800),
     ),
@@ -338,14 +345,23 @@ class ExportService {
         textDirection: pw.TextDirection.rtl,
         pageFormat: PdfPageFormat.a4,
         build: (_) => [
-          pw.Text(
+          _txt(
             'گزارش شبکه — نقشه‌بردار شبکه حرفه‌ای',
             style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text('تاریخ تهیه: ${Fmt.dateTime(DateTime.parse(r['generated_at'] as String))}'),
+          _txt('تاریخ تهیه: ${Fmt.dateTime(DateTime.parse(r['generated_at'] as String))}'),
           _h('خلاصه اسکن‌ها'),
           pw.TableHelper.fromTextArray(
-            headers: ['زمان', 'نوع', 'زیرشبکه', 'بررسی‌شده', 'پاسخ‌دهنده', 'جدید'],
+            headerFormat: (_, d) => _p(d),
+            cellFormat: (_, d) => _p(d),
+            headers: [
+              'زمان',
+              'نوع',
+              'زیرشبکه',
+              'بررسی‌شده',
+              'پاسخ‌دهنده',
+              'جدید',
+            ].reversed.toList(), // RTL column order
             data: [
               for (final s in scansList.take(15))
                 [
@@ -355,14 +371,16 @@ class ExportService {
                   s['hosts_probed'],
                   s['hosts_alive'],
                   s['new_devices'],
-                ],
+                ].reversed.toList(),
             ],
             cellStyle: const pw.TextStyle(fontSize: 8),
             headerStyle: const pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
           ),
           _h('دستگاه‌ها (${Fmt.fa(devs.length)})'),
           pw.TableHelper.fromTextArray(
-            headers: ['IP', 'نام', 'نوع', 'سازنده', 'وضعیت', 'پورت‌های باز'],
+            headerFormat: (_, d) => _p(d),
+            cellFormat: (_, d) => _p(d),
+            headers: ['IP', 'نام', 'نوع', 'سازنده', 'وضعیت', 'پورت‌های باز'].reversed.toList(), // RTL column order
             data: [
               for (final d in devs)
                 [
@@ -372,29 +390,29 @@ class ExportService {
                   d['vendor'] ?? '—',
                   d['online'] == true ? 'آنلاین' : 'آفلاین',
                   (d['open_ports'] as List).map((p) => (p as Map)['port']).join(', '),
-                ],
+                ].reversed.toList(),
             ],
             cellStyle: const pw.TextStyle(fontSize: 8),
             headerStyle: const pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
           ),
           if (cmp != null) ...[
             _h('مقایسه دو اسکن آخر'),
-            pw.Text(
+            _txt(
               'ظاهرشده: ${Fmt.fa((cmp['appeared'] as List).length)} — ناپدیدشده: ${Fmt.fa((cmp['disappeared'] as List).length)} — مشترک: ${Fmt.fa(cmp['common'])}',
             ),
             if ((cmp['appeared'] as List).isNotEmpty) _ltr('+ ${(cmp['appeared'] as List).join(', ')}'),
             if ((cmp['disappeared'] as List).isNotEmpty) _ltr('- ${(cmp['disappeared'] as List).join(', ')}'),
           ],
           _h('تاریخچه مانیتورینگ'),
-          if (events.isEmpty) pw.Text('رویدادی ثبت نشده است.'),
+          if (events.isEmpty) _txt('رویدادی ثبت نشده است.'),
           for (final e in events.take(60))
-            pw.Text(
+            _txt(
               '${Fmt.dateTime(DateTime.parse(e['time'] as String))} — ${e['device']} — ${e['state'] == 'up' ? 'در دسترس' : 'خارج از دسترس'}'
               '${e['outage_ms'] != null ? ' (قطعی ${Fmt.duration(Duration(milliseconds: e['outage_ms'] as int))})' : ''}',
               style: const pw.TextStyle(fontSize: 9),
             ),
           pw.SizedBox(height: 16),
-          pw.Text(
+          _txt(
             'توضیح: پورت باز به معنای آسیب‌پذیری نیست. آدرس MAC و سازنده فقط در صورت دسترسی واقعی گزارش شده‌اند.',
             style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
           ),
@@ -417,24 +435,24 @@ class ExportService {
         textDirection: pw.TextDirection.rtl,
         pageFormat: PdfPageFormat.a4,
         build: (_) => [
-          pw.Text(
+          _txt(
             'گزارش آزمون وب — ${s['name']}',
             style: const pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text('آزمون مجاز؛ داده‌های حساس ${r['redacted'] == true ? 'حذف (redact) شده‌اند' : 'حذف نشده‌اند'}.'),
+          _txt('آزمون مجاز؛ داده‌های حساس ${r['redacted'] == true ? 'حذف (redact) شده‌اند' : 'حذف نشده‌اند'}.'),
           _h('دامنه‌های مجاز'),
           for (final d in (s['authorized_domains'] as List)) _ltr('$d', size: 10),
-          pw.Text(
+          _txt(
             'شروع: ${Fmt.dateTime(DateTime.parse(s['started_at'] as String))}'
             '${s['ended_at'] != null ? ' — پایان: ${Fmt.dateTime(DateTime.parse(s['ended_at'] as String))}' : ''}',
           ),
           _h('آمار'),
-          pw.Text(
+          _txt(
             'درخواست‌ها: ${Fmt.fa(st['requests'])} — بازپخش‌ها: ${Fmt.fa(st['replays'])} — خارج از محدوده: ${Fmt.fa(st['out_of_scope'])}',
           ),
           _ltr('status: ${jsonEncode(st['by_status_class'])}   source: ${jsonEncode(st['by_source'])}'),
           _h('یافته‌ها (${Fmt.fa(fs.length)})'),
-          if (fs.isEmpty) pw.Text('یافته‌ای ثبت نشده است.'),
+          if (fs.isEmpty) _txt('یافته‌ای ثبت نشده است.'),
           for (final f in fs)
             pw.Container(
               margin: const pw.EdgeInsets.only(bottom: 6),
@@ -446,12 +464,12 @@ class ExportService {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Text(
+                  _txt(
                     '[${Severity.parse(f['severity'] as String?).label}] ${f['title']}',
                     style: const pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
                   ),
-                  pw.Text('${f['description']}', style: const pw.TextStyle(fontSize: 9)),
-                  pw.Text(
+                  _txt('${f['description']}', style: const pw.TextStyle(fontSize: 9)),
+                  _txt(
                     'بررسی دستی: ${f['verification']}',
                     style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey800),
                   ),
@@ -460,6 +478,8 @@ class ExportService {
             ),
           _h('خلاصه درخواست‌ها'),
           pw.TableHelper.fromTextArray(
+            headerFormat: (_, d) => _p(d),
+            cellFormat: (_, d) => _p(d),
             headers: ['Method', 'URL', 'Status', 'ms'],
             data: [
               for (final q in reqs.take(300))
@@ -473,7 +493,7 @@ class ExportService {
           _h('بازپخش‌های ریپیتر (${Fmt.fa(rep.length)})'),
           for (final q in rep.take(100))
             _ltr('${q['method']} ${_short(q['url'] as String)} → ${q['status'] ?? q['error'] ?? '—'}', size: 8),
-          if ((s['notes'] as String?)?.isNotEmpty ?? false) ...[_h('یادداشت‌ها'), pw.Text(s['notes'] as String)],
+          if ((s['notes'] as String?)?.isNotEmpty ?? false) ...[_h('یادداشت‌ها'), _txt(s['notes'] as String)],
         ],
       ),
     );

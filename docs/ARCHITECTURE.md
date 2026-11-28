@@ -89,3 +89,11 @@ The JS channel exists on every page loaded in the WebView; Dart ignores messages
 ## Security & privacy design
 
 See [AUTHORIZED_TESTING.md](AUTHORIZED_TESTING.md) and [LIMITATIONS.md](LIMITATIONS.md). Summary: no backend, no telemetry, system-CA-only trust, explicit scope, confirmation before replay, redaction by default, one-tap deletion.
+
+### Why there is no secure-storage dependency
+
+The spec suggests secure storage for sensitive settings. The app deliberately stores **no** credentials, API keys or tokens in settings: preferences (theme, timeouts, storage toggles) are non-sensitive and live in `shared_preferences`; captured secrets are redacted before they reach SQLite, and unredacted originals live only in memory (`RawVault`). Adding `flutter_secure_storage` would protect nothing, so it was left out. If a future feature needs to persist a secret (e.g. an API key for a target), it should be stored with Android Keystore-backed storage, never in SQLite or preferences.
+
+### PDF reports
+
+`pdf` renders Persian with Vazirmatn (Arabic shaping + bidi). Its text engine has no ZWNJ support and Vazirmatn lacks arrow glyphs, so report text is normalised (ZWNJ → space, `→` → `->`) and table columns are emitted in right-to-left order. `test/pdf_report_test.dart` generates both reports on the host.
