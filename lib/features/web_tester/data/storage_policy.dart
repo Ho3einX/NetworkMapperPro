@@ -52,7 +52,7 @@ class StoragePolicy {
           ? r.headers
           : [
               for (final h in r.headers)
-                h.lower == 'set-cookie' ? HttpHeader(h.name, Redactor.redactSetCookie(h.value, keepName: false)) : h,
+                h.lower == 'set-cookie' ? HttpHeader(h.name, Redactor.redactSetCookie(h.value)) : h,
             ],
       contentType: r.contentType,
       body: body,

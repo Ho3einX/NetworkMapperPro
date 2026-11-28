@@ -9,7 +9,8 @@ import 'http_models.dart';
 class Redactor {
   const Redactor({this.storeCookies = false});
 
-  /// When false, Cookie headers are dropped entirely and Set-Cookie keeps only attributes.
+  /// When false, Cookie headers are dropped entirely. Set-Cookie always keeps only the cookie
+  /// name and attributes (never the value) so cookie flags can still be reviewed.
   final bool storeCookies;
 
   static const placeholder = '[REDACTED]';
@@ -92,7 +93,7 @@ class Redactor {
         continue; // not stored at all
       }
       if (n == 'set-cookie') {
-        out.add(HttpHeader(h.name, redactSetCookie(h.value, keepName: storeCookies)));
+        out.add(HttpHeader(h.name, redactSetCookie(h.value)));
         changed = true;
         continue;
       }
