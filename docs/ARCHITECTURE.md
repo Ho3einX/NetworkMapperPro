@@ -76,6 +76,8 @@ ScanRepository.complete (one transaction)
 * **(B) Instrumentation**: `lib/features/web_tester/data/instrumentation_script.dart`, injected only into in-scope pages while a session is capturing. It wraps `window.fetch` and `XMLHttpRequest.prototype.open/setRequestHeader/send`, reports metadata as JSON, and — when the interceptor is enabled — awaits a decision with a safety timeout.
 * **(C) App-owned client**: `RepeaterClient.plan()` validates the URL, enforces scope, refuses redaction placeholders/CRLF/invalid header names, strips credentials across origins, and returns warnings for the confirmation dialog; `send()` performs the request with normal TLS, no redirects, no cookie jar.
 
+The script's behaviour (reporting, edit, drop, safety timeout, release-all, sync-XHR exemption, non-text bodies) is tested in a simulated browser environment by `tool/instrumentation_test.js`, which extracts the exact string shipped in the app.
+
 The JS channel exists on every page loaded in the WebView; Dart ignores messages whose page is out of scope, and the parser type-checks and size-caps every field.
 
 ## State management

@@ -35,6 +35,9 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+      - name: Instrumentation script behavioural test (Node)
+        run: node tool/instrumentation_test.js
+
       - name: Build release APK
         run: flutter build apk --release
 

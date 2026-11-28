@@ -24,12 +24,32 @@ class RepeaterTabView extends ConsumerStatefulWidget {
   ConsumerState<RepeaterTabView> createState() => _RepeaterTabViewState();
 }
 
-class _RepeaterTabViewState extends ConsumerState<RepeaterTabView> {
+class _RepeaterTabViewState extends ConsumerState<RepeaterTabView> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   final _cancel = <int, CancelToken>{};
   final _last = <int, RepeaterResult>{};
   final _compareSel = <int, List<int>>{};
 
   WebCaptureController get cap => widget.capture;
+
+  void _onCap() => mounted ? setState(() {}) : null;
+
+  @override
+  void initState() {
+    super.initState();
+    cap.addListener(_onCap);
+  }
+
+  @override
+  void dispose() {
+    cap.removeListener(_onCap);
+    for (final t in _cancel.values) {
+      t.cancel('disposed');
+    }
+    super.dispose();
+  }
 
   void _newManual() {
     final r = cap.scope.rules.firstOrNull;
@@ -116,6 +136,7 @@ class _RepeaterTabViewState extends ConsumerState<RepeaterTabView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final tabs = ref.watch(repeaterProvider);
     final ctl = ref.read(repeaterProvider.notifier);
     if (tabs.isEmpty) {

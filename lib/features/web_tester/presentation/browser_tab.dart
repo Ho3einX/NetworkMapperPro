@@ -91,12 +91,21 @@ class _BrowserTabState extends ConsumerState<BrowserTab> with AutomaticKeepAlive
         ),
       );
     cap.runJs = _c.runJavaScript;
+    cap.addListener(_onCaptureChanged);
     final home = _homeUrl();
     if (home != null) _load(home);
   }
 
+  /// Session/scope/interceptor changed: refresh indicators and (re)instrument the page.
+  void _onCaptureChanged() {
+    if (!mounted) return;
+    setState(() {});
+    if (_url.isNotEmpty && !_instrumented && cap.capturing) _inject(_url);
+  }
+
   @override
   void dispose() {
+    cap.removeListener(_onCaptureChanged);
     if (cap.runJs == _c.runJavaScript) cap.runJs = null;
     _urlCtl.dispose();
     super.dispose();
@@ -247,7 +256,10 @@ class _BrowserTabState extends ConsumerState<BrowserTab> with AutomaticKeepAlive
         if (isWeb)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Row(
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 MonoText(uri.host, selectable: false, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(width: 8),

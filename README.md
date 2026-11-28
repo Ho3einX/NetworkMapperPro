@@ -86,10 +86,11 @@ flutter pub get
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test          # needs libsqlite3-dev on Linux
+node tool/instrumentation_test.js   # behavioural test of the injected fetch/XHR script
 flutter build apk --release
 ```
 
-CI (`.github/workflows/android.yml`): format check, analyze, tests, release APK artifact; tags `v*` publish a GitHub Release.
+CI (`.github/workflows/android.yml`): format check, analyze, Flutter tests, Node test of the instrumentation script, release APK artifact; tags `v*` publish a GitHub Release.
 
 ## License
 

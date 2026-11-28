@@ -19,6 +19,7 @@ class ScanState {
     this.error,
     this.cancelled = false,
     this.subnet,
+    this.unresponsive = const [],
   });
   final bool running;
   final DiscoveryProgress? progress;
@@ -29,6 +30,9 @@ class ScanState {
   final String? error;
   final bool cancelled;
   final String? subnet;
+
+  /// Addresses that gave no answer. Possibly free — or a device that ignores probes.
+  final List<String> unresponsive;
 }
 
 /// Runs discovery scans and persists results.
@@ -124,6 +128,12 @@ class ScanController extends Notifier<ScanState> {
         macAvailable: result.macAvailable,
         cancelled: result.cancelled,
         subnet: subnetLabel,
+        unresponsive: result.cancelled
+            ? const []
+            : [
+                for (final t in targets)
+                  if (!result.hosts.any((h) => h.ip == t)) t,
+              ],
       );
     } catch (e) {
       await scans.fail(scanId, '$e');

@@ -271,6 +271,28 @@ class _ResultCard extends ConsumerWidget {
                   'آدرس MAC در دسترس نیست: اندروید ۱۰ به بعد خواندن جدول ARP را برای برنامه‌ها مسدود کرده است. '
                   'بنابراین سازنده (Vendor) دستگاه‌ها هم مشخص نمی‌شود و حدس زده نمی‌شود.',
             ),
+          if (state.unresponsive.isNotEmpty)
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              shape: const Border(),
+              title: Text('${Fmt.fa(state.unresponsive.length)} آدرس پاسخ نداد'),
+              subtitle: const Text(
+                'احتمالاً آزاد هستند؛ ولی ممکن است دستگاهی خاموش باشد یا به بسته‌ها پاسخ ندهد. پیش از استفاده بررسی کنید.',
+                style: TextStyle(fontSize: 12),
+              ),
+              children: [
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final ip in state.unresponsive.take(300)) Pill(ip, color: AppColors.muted, mono: true),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 8),
           FilledButton.tonalIcon(
             onPressed: () => ref.read(tabProvider.notifier).go(Tabs.devices),
